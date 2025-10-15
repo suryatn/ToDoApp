@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Storage Test</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        h1 {
+            color: #4a90e2;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            background-color: #4a90e2;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover {
+            background-color: #357abd;
+        }
+        button.danger {
+            background-color: #e74c3c;
+        }
+        button.danger:hover {
+            background-color: #c0392b;
+        }
+        .output {
+            background-color: #f8f9fa;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 4px;
+            border-left: 4px solid #4a90e2;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+        }
+        .success {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        .error {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>Storage Module Test</h1>
+    <p>This page tests the localStorage functionality of the Storage module.</p>
+
+    <div class="test-section">
+        <h2>Test 1: Save Tasks</h2>
+        <button onclick="testSaveTasks()">Save Sample Tasks</button>
+        <div id="save-output" class="output"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Test 2: Load Tasks</h2>
+        <button onclick="testLoadTasks()">Load Tasks</button>
+        <div id="load-output" class="output"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Test 3: Load Empty</h2>
+        <button onclick="testLoadEmpty()">Test Loading When Empty</button>
+        <div id="empty-output" class="output"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Test 4: Multiple Operations</h2>
+        <button onclick="testMultipleOps()">Run Multiple Operations</button>
+        <div id="multiple-output" class="output"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Utilities</h2>
+        <button onclick="viewLocalStorage()">View localStorage</button>
+        <button class="danger" onclick="clearLocalStorage()">Clear localStorage</button>
+        <div id="util-output" class="output"></div>
+    </div>
+
+    <script src="js/storage.js"></script>
+    <script>
+        function log(elementId, message, isError = false) {
+            const output = document.getElementById(elementId);
+            const className = isError ? 'error' : 'success';
+            output.innerHTML += `<span class="${className}">${message}</span>\n`;
+        }
+
+        function clearOutput(elementId) {
+            document.getElementById(elementId).innerHTML = '';
+        }
+
+        function testSaveTasks() {
+            clearOutput('save-output');
+            
+            const sampleTasks = [
+                { id: 1, title: 'Buy groceries', completed: false },
+                { id: 2, title: 'Walk the dog', completed: true },
+                { id: 3, title: 'Read a book', completed: false }
+            ];
+
+            log('save-output', 'Saving tasks to localStorage...');
+            log('save-output', JSON.stringify(sampleTasks, null, 2));
+            
+            const result = Storage.saveTasks(sampleTasks);
+            
+            if (result) {
+                log('save-output', '✓ Tasks saved successfully!');
+            } else {
+                log('save-output', '✗ Failed to save tasks', true);
+            }
+        }
+
+        function testLoadTasks() {
+            clearOutput('load-output');
+            
+            log('load-output', 'Loading tasks from localStorage...');
+            
+            const tasks = Storage.loadTasks();
+            
+            log('load-output', `Found ${tasks.length} task(s):`);
+            log('load-output', JSON.stringify(tasks, null, 2));
+            
+            if (Array.isArray(tasks)) {
+                log('load-output', '✓ Tasks loaded successfully!');
+            } else {
+                log('load-output', '✗ Failed to load tasks', true);
+            }
+        }
+
+        function testLoadEmpty() {
+            clearOutput('empty-output');
+            
+            log('empty-output', 'Clearing localStorage first...');
+            localStorage.removeItem(Storage.STORAGE_KEY);
+            
+            log('empty-output', 'Loading tasks when localStorage is empty...');
+            
+            const tasks = Storage.loadTasks();
+            
+            log('empty-output', `Result: ${JSON.stringify(tasks)}`);
+            
+            if (Array.isArray(tasks) && tasks.length === 0) {
+                log('empty-output', '✓ Correctly returned empty array!');
+            } else {
+                log('empty-output', '✗ Did not return empty array', true);
+            }
+        }
+
+        function testMultipleOps() {
+            clearOutput('multiple-output');
+            
+            // Clear first
+            log('multiple-output', '1. Clearing localStorage...');
+            localStorage.removeItem(Storage.STORAGE_KEY);
+            
+            // Load empty
+            log('multiple-output', '2. Loading (should be empty)...');
+            let tasks = Storage.loadTasks();
+            log('multiple-output', `   Result: ${tasks.length} tasks`);
+            
+            // Save first batch
+            log('multiple-output', '3. Saving first batch...');
+            Storage.saveTasks([
+                { id: 1, title: 'Task 1', completed: false }
+            ]);
+            
+            // Load and verify
+            tasks = Storage.loadTasks();
+            log('multiple-output', `   Loaded: ${tasks.length} task(s)`);
+            
+            // Add more tasks
+            log('multiple-output', '4. Saving second batch...');
+            Storage.saveTasks([
+                { id: 1, title: 'Task 1', completed: false },
+                { id: 2, title: 'Task 2', completed: true }
+            ]);
+            
+            // Final load
+            tasks = Storage.loadTasks();
+            log('multiple-output', `   Final: ${tasks.length} task(s)`);
+            log('multiple-output', JSON.stringify(tasks, null, 2));
+            
+            log('multiple-output', '✓ Multiple operations completed!');
+        }
+
+        function viewLocalStorage() {
+            clearOutput('util-output');
+            
+            log('util-output', 'Current localStorage content:');
+            
+            const raw = localStorage.getItem(Storage.STORAGE_KEY);
+            
+            if (raw === null) {
+                log('util-output', '(No data stored)');
+            } else {
+                log('util-output', `Key: ${Storage.STORAGE_KEY}`);
+                log('util-output', `Raw value: ${raw}`);
+                log('util-output', '\nParsed:');
+                log('util-output', JSON.stringify(JSON.parse(raw), null, 2));
+            }
+        }
+
+        function clearLocalStorage() {
+            clearOutput('util-output');
+            
+            localStorage.removeItem(Storage.STORAGE_KEY);
+            log('util-output', '✓ localStorage cleared!');
+        }
+
+        // Initial message
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log('Storage Test Page Loaded');
+            console.log('Storage object:', Storage);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do List</title>
+    <link rel="stylesheet" href="css/reset.css">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>✨ My Tasks</h1>
+            <p class="subtitle">Stay organized, stay productive</p>
+        </header>
+
+        <main>
+            <form id="task-form" class="task-form">
+                <input 
+                    type="text" 
+                    id="task-input" 
+                    class="task-input" 
+                    placeholder="What needs to be done?"
+                    required
+                >
+                <button type="submit" class="add-button">Add</button>
+            </form>
+
+            <div class="section">
+                <h2 class="section-title">Active Tasks</h2>
+                <ul id="task-list" class="task-list">
+                    <!-- Active tasks will be rendered here -->
+                </ul>
+            </div>
+
+            <div id="completed-section" class="section completed-section">
+                <div class="section-header">
+                    <h2 class="section-title">Completed Tasks</h2>
+                    <button id="toggle-completed" class="toggle-button" title="Show/Hide completed tasks">
+                        <span id="toggle-icon">▼</span>
+                    </button>
+                </div>
+                <ul id="completed-list" class="task-list">
+                    <!-- Completed tasks will be rendered here -->
+                </ul>
+            </div>
+
+            <div class="actions">
+                <button id="clear-all-button" class="clear-all-button" title="Delete all tasks">
+                    Clear All
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/storage.js"></script>
+    <script src="js/taskManager.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
